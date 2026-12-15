@@ -335,6 +335,7 @@ fun TabsBottomSheet(
                 }
             }
         }
+        }
     }
 }
 
