@@ -164,6 +164,16 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name="acr.browser.lightning.calculator.CalculatorActivity"
+            android:colorMode="wideColorGamut"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard"
+            android:exported="true"
+            android:label="@string/calculator_app_name"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.anthonycr.browser.AffinityDefault"
+            android:theme="@style/Theme.LightTheme" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

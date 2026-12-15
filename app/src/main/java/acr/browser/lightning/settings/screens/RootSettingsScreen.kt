@@ -38,6 +38,10 @@ class RootSettingsScreen @Inject constructor(
                 onClick = ClickableOnClick.Navigate(SettingsNavigation.PRIVACY),
             ),
             ClickableState(
+                title = resourceProvider.stringResource(R.string.settings_disguise),
+                onClick = ClickableOnClick.Navigate(SettingsNavigation.DISGUISE),
+            ),
+            ClickableState(
                 title = resourceProvider.stringResource(R.string.settings_advanced),
                 onClick = ClickableOnClick.Navigate(SettingsNavigation.ADVANCED),
             ),

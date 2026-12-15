@@ -500,6 +500,16 @@ class UserPreferencesDataStore @Inject constructor(
     )
 
     /**
+     * The hash of the PIN code that unlocks the browser behind the calculator
+     * disguise. Empty when the default PIN is in use.
+     */
+    val disguisePinHash: NonNullPreferenceStore<String> = NonNullPreferenceStore(
+        key = stringPreferencesKey(DISGUISE_PIN_HASH),
+        dataStore = dataStore,
+        defaultValue = ""
+    )
+
+    /**
      * The current selected browser icon.
      */
     val browserIcon: EnumPreferenceStore<BrowserIcon> = EnumPreferenceStore<BrowserIcon>(
@@ -558,3 +568,4 @@ private const val HOSTS_REMOTE_FILE = "hostsRemoteFile"
 private const val OPEN_AVAILABLE_APPS = "openAvailableApps"
 private const val LIMIT_ACTIVE_TABS = "limitActiveTabs"
 private const val BROWSER_ICON = "browserIcon"
+private const val DISGUISE_PIN_HASH = "disguisePinHash"

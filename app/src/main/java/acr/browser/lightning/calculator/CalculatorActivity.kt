@@ -1,0 +1,219 @@
+/*
+ * Copyright 2014 A.C.R. Development
+ */
+package acr.browser.lightning.calculator
+
+import acr.browser.lightning.DefaultBrowserActivity
+import acr.browser.lightning.di.injector
+import acr.browser.lightning.preference.UserPreferencesDataStore
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.weight
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import javax.inject.Inject
+
+/**
+ * A functional calculator that disguises the browser. Entering the secret PIN
+ * code and pressing the equals key unlocks the browser.
+ */
+class CalculatorActivity : ComponentActivity() {
+
+    @Inject
+    internal lateinit var userPreferencesDataStore: UserPreferencesDataStore
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        injector.settingsComponentBuilder()
+            .incognitoMode(false)
+            .activity(this)
+            .build()
+            .inject(this)
+
+        super.onCreate(savedInstanceState)
+
+        setContent {
+            val darkTheme = isSystemInDarkTheme()
+            val context = LocalContext.current
+            val colorScheme = when {
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> if (darkTheme) {
+                    dynamicDarkColorScheme(context)
+                } else {
+                    dynamicLightColorScheme(context)
+                }
+
+                darkTheme -> darkColorScheme()
+                else -> lightColorScheme()
+            }
+
+            MaterialTheme(colorScheme = colorScheme) {
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    val pinHash by produceState(initialValue = "") {
+                        value = userPreferencesDataStore.disguisePinHash.get()
+                    }
+                    CalculatorScreen(
+                        isPinValid = { pin -> PinLock.isPinValid(pin, pinHash) },
+                        onUnlock = ::unlock
+                    )
+                }
+            }
+        }
+    }
+
+    private fun unlock() {
+        startActivity(Intent(this, DefaultBrowserActivity::class.java))
+        finish()
+    }
+}
+
+private val OPERATOR_KEYS = listOf("+", "-", "×", "÷")
+
+private val KEY_ROWS = listOf(
+    listOf("AC", "⌫", "%", "÷"),
+    listOf("7", "8", "9", "×"),
+    listOf("4", "5", "6", "-"),
+    listOf("1", "2", "3", "+"),
+    listOf("0", ".", "=")
+)
+
+@Composable
+private fun CalculatorScreen(
+    isPinValid: (String) -> Boolean,
+    onUnlock: () -> Unit
+) {
+    var input by remember { mutableStateOf("") }
+
+    fun append(key: String) {
+        when (key) {
+            in OPERATOR_KEYS -> {
+                input = when {
+                    input.isEmpty() -> if (key == "-") key else input
+                    input.last() in "+-×÷" -> input.dropLast(1) + key
+                    else -> input + key
+                }
+            }
+
+            "." -> {
+                val currentNumber = input.takeLastWhile { it !in "+-×÷%" }
+                if (currentNumber.isEmpty()) {
+                    input += "0."
+                } else if (!currentNumber.contains('.')) {
+                    input += key
+                }
+            }
+
+            else -> input += key
+        }
+    }
+
+    fun onEquals() {
+        if (input.isNotEmpty() && isPinValid(input)) {
+            onUnlock()
+            return
+        }
+        val result = CalculatorEvaluator.evaluate(input)
+        if (result != null) {
+            input = result
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.Bottom
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            contentAlignment = Alignment.BottomCenter
+        ) {
+            Text(
+                text = input.ifEmpty { "0" },
+                fontSize = 44.sp,
+                fontWeight = FontWeight.Normal,
+                textAlign = TextAlign.End,
+                maxLines = 2,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        KEY_ROWS.forEach { row ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                row.forEach { key ->
+                    val (container, content) = when (key) {
+                        "=" -> MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
+                        in OPERATOR_KEYS, "AC", "⌫", "%" ->
+                            MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+
+                        else -> MaterialTheme.colorScheme.surfaceContainerHigh to MaterialTheme.colorScheme.onSurface
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .aspectRatio(1f)
+                            .background(color = container, shape = CircleShape)
+                            .clickable {
+                                when (key) {
+                                    "AC" -> input = ""
+                                    "⌫" -> input = input.dropLast(1)
+                                    "=" -> onEquals()
+                                    else -> append(key)
+                                }
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = key,
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = content
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
