@@ -117,7 +117,7 @@ private val KEY_ROWS = listOf(
     listOf("7", "8", "9", "×"),
     listOf("4", "5", "6", "-"),
     listOf("1", "2", "3", "+"),
-    listOf("0", ".", "=")
+    listOf("±", "0", ".", "=")
 )
 
 @Composable
@@ -150,6 +150,37 @@ private fun CalculatorScreen(
         }
     }
 
+    fun negate() {
+        val start = input.length - input.takeLastWhile { it.isDigit() || it == '.' }.length
+        input = when {
+            input.isEmpty() -> "-"
+
+            start == 0 -> if (input.startsWith("-")) input.drop(1) else "-$input"
+
+            else -> {
+                val prev = input[start - 1]
+                when {
+                    prev == '-' && (start == 1 || input[start - 2] in "+-×÷") -> {
+                        val withoutUnary = input.removeRange(start - 1, start)
+                        val numberLength = withoutUnary.takeLastWhile { it.isDigit() || it == '.' }.length
+                        val operatorIndex = withoutUnary.length - numberLength - 1
+                        if (operatorIndex >= 0 && withoutUnary[operatorIndex] == '+') {
+                            withoutUnary.removeRange(operatorIndex, operatorIndex + 1)
+                        } else {
+                            withoutUnary
+                        }
+                    }
+
+                    prev == '-' -> input.substring(0, start - 1) + "+" + input.substring(start)
+
+                    prev == '+' -> input.substring(0, start - 1) + "-" + input.substring(start)
+
+                    else -> input.substring(0, start) + "-" + input.substring(start)
+                }
+            }
+        }
+    }
+
     fun onEquals() {
         if (input.isNotEmpty() && isPinValid(input)) {
             onUnlock()
@@ -165,6 +196,7 @@ private fun CalculatorScreen(
         when (key) {
             "AC" -> input = ""
             "⌫" -> input = input.dropLast(1)
+            "±" -> negate()
             "=" -> onEquals()
             else -> append(key)
         }
@@ -321,7 +353,7 @@ private fun CalculatorKey(
 @Composable
 private fun keyColors(key: String): Pair<Color, Color> = when (key) {
     "=" -> MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
-    in OPERATOR_KEYS, "AC", "⌫", "%" ->
+    in OPERATOR_KEYS, "AC", "⌫", "%", "±" ->
         MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
 
     else -> MaterialTheme.colorScheme.surfaceContainerHigh to MaterialTheme.colorScheme.onSurface
