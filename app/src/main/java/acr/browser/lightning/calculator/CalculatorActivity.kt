@@ -110,6 +110,8 @@ private val OPERATOR_KEYS = listOf("+", "-", "×", "÷")
 
 private val WIDE_LAYOUT_MIN_WIDTH = 600.dp
 
+private val KEY_MAX_SIZE = 84.dp
+
 private val KEY_ROWS = listOf(
     listOf("AC", "⌫", "%", "÷"),
     listOf("7", "8", "9", "×"),
@@ -170,7 +172,7 @@ private fun CalculatorScreen(
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isWide = maxWidth >= WIDE_LAYOUT_MIN_WIDTH
-        val keypadWidth = minOf(maxWidth * 0.5f, 460.dp)
+        val keypadWidth = minOf(maxWidth * 0.5f, 372.dp)
         if (isWide) {
             Row(
                 modifier = Modifier
@@ -202,7 +204,7 @@ private fun CalculatorScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .widthIn(max = 480.dp)
+                        .widthIn(max = 404.dp)
                         .padding(16.dp),
                     verticalArrangement = Arrangement.Bottom
                 ) {
@@ -274,23 +276,15 @@ private fun Keypad(
                         },
                         contentAlignment = Alignment.Center
                     ) {
-                        if (fillHeight) {
-                            BoxWithConstraints {
-                                CalculatorKey(
-                                    key = key,
-                                    containerColor = container,
-                                    contentColor = content,
-                                    onClick = { onKeyPressed(key) },
-                                    modifier = Modifier.size(minOf(maxWidth, maxHeight))
-                                )
-                            }
-                        } else {
+                        BoxWithConstraints {
                             CalculatorKey(
                                 key = key,
                                 containerColor = container,
                                 contentColor = content,
                                 onClick = { onKeyPressed(key) },
-                                modifier = Modifier.fillMaxSize()
+                                modifier = Modifier.size(
+                                    minOf(maxWidth, maxHeight, KEY_MAX_SIZE)
+                                )
                             )
                         }
                     }
