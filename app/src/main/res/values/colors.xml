@@ -45,6 +45,6 @@
     <color name="ssl_secured">#4CAF50</color>
     <color name="ssl_unsecured">#F44336</color>
 
-    <color name="calculator_icon_bg">#C2E7FF</color>
+    <color name="calculator_icon_bg">#FFFFFF</color>
 
 </resources>
