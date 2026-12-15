@@ -14,6 +14,8 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.KeyEvent
 import android.widget.FrameLayout
 import androidx.activity.addCallback
@@ -35,6 +37,9 @@ import javax.inject.Named
  * browsers.
  */
 abstract class BrowserActivity : ThemableActivity(), BrowserContract.View {
+
+    private val autoLockHandler = Handler(Looper.getMainLooper())
+    private val autoLockRunnable = Runnable { finish() }
 
     @Suppress("ConvertLambdaToReference")
     private val launcher = registerForActivityResult(
@@ -139,14 +144,18 @@ abstract class BrowserActivity : ThemableActivity(), BrowserContract.View {
         presenter.onViewDetached()
     }
 
-    override fun onResume() {
-        super.onResume()
-        presenter.onViewShown()
-    }
-
     override fun onPause() {
         super.onPause()
         presenter.onViewHidden()
+        if (!isChangingConfigurations) {
+            autoLockHandler.postDelayed(autoLockRunnable, AUTO_LOCK_DELAY_MS)
+        }
+    }
+
+    override fun onResume() {
+        autoLockHandler.removeCallbacks(autoLockRunnable)
+        super.onResume()
+        presenter.onViewShown()
     }
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
@@ -201,4 +210,8 @@ abstract class BrowserActivity : ThemableActivity(), BrowserContract.View {
 //                binding.searchContainer.background?.tint(secondaryColor)
 //            })
 //    }
+
+    private companion object {
+        const val AUTO_LOCK_DELAY_MS = 1000L
+    }
 }
