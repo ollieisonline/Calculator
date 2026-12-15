@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import javax.inject.Inject
@@ -111,6 +112,8 @@ private val OPERATOR_KEYS = listOf("+", "-", "×", "÷")
 private val WIDE_LAYOUT_MIN_WIDTH = 600.dp
 
 private val KEY_MAX_SIZE = 84.dp
+
+private val DISPLAY_MIN_HEIGHT = 124.dp
 
 private val KEY_ROWS = listOf(
     listOf("AC", "⌫", "%", "÷"),
@@ -225,10 +228,15 @@ private fun CalculatorScreen(
                     modifier = Modifier
                         .fillMaxHeight()
                         .width(keypadWidth),
-                    fillHeight = true
+                    fillHeight = true,
+                    maxKeySize = KEY_MAX_SIZE
                 )
             }
         } else {
+            val keyMaxSize = minOf(
+                KEY_MAX_SIZE,
+                (maxHeight - DISPLAY_MIN_HEIGHT - 16.dp - 48.dp - 32.dp) / 5f
+            ).coerceAtLeast(48.dp)
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.BottomCenter
@@ -243,7 +251,7 @@ private fun CalculatorScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .weight(1f),
+                            .heightIn(min = DISPLAY_MIN_HEIGHT),
                         contentAlignment = Alignment.BottomCenter
                     ) {
                         CalculatorDisplay(input)
@@ -252,7 +260,8 @@ private fun CalculatorScreen(
                     Keypad(
                         onKeyPressed = onKeyPressed,
                         modifier = Modifier.fillMaxWidth(),
-                        fillHeight = false
+                        fillHeight = false,
+                        maxKeySize = keyMaxSize
                     )
                 }
             }
@@ -277,7 +286,8 @@ private fun CalculatorDisplay(input: String) {
 private fun Keypad(
     onKeyPressed: (String) -> Unit,
     modifier: Modifier = Modifier,
-    fillHeight: Boolean
+    fillHeight: Boolean,
+    maxKeySize: Dp
 ) {
     Column(
         modifier = modifier,
@@ -315,7 +325,7 @@ private fun Keypad(
                                 contentColor = content,
                                 onClick = { onKeyPressed(key) },
                                 modifier = Modifier.size(
-                                    minOf(maxWidth, maxHeight, KEY_MAX_SIZE)
+                                    minOf(maxWidth, maxHeight, KEY_MAX_SIZE, maxKeySize)
                                 )
                             )
                         }
