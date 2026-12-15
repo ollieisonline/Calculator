@@ -26,6 +26,22 @@ android {
 
     val isCi = System.getenv("CI") == "true"
 
+    val releaseStoreFile: String? = findProperty("calculator.storeFile") as String?
+    val releaseStorePassword: String? = findProperty("calculator.storePassword") as String?
+    val releaseKeyAlias: String? = findProperty("calculator.keyAlias") as String?
+    val releaseKeyPassword: String? = findProperty("calculator.keyPassword") as String?
+
+    if (releaseStoreFile != null) {
+        signingConfigs {
+            create("calculatorRelease") {
+                storeFile = file(releaseStoreFile)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     sourceSets {
         create("lightningPlus").apply {
             setRoot("src/LightningPlus")
@@ -56,6 +72,10 @@ android {
             setProguardFiles(listOf("proguard-project.txt"))
             enableUnitTestCoverage = false
             enableAndroidTestCoverage = false
+
+            if (releaseStoreFile != null) {
+                signingConfig = signingConfigs.getByName("calculatorRelease")
+            }
 
             ndk {
                 abiFilters.add("arm64-v8a")
