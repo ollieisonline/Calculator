@@ -94,13 +94,13 @@ android {
         create("lightningPlus") {
             dimension = "capabilities"
             buildConfigField("boolean", "FULL_VERSION", "Boolean.parseBoolean(\"true\")")
-            applicationId = "com.google.android.calculator"
+            applicationId = "com.droid.calculator"
             versionCode = commonVersionCode
         }
         create("lightningLite") {
             dimension = "capabilities"
             buildConfigField("boolean", "FULL_VERSION", "Boolean.parseBoolean(\"false\")")
-            applicationId = "com.android.calculator2"
+            applicationId = "com.droid.calculator"
             versionCode = commonVersionCode
         }
     }
