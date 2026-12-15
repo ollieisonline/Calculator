@@ -324,6 +324,7 @@ private fun CalculatorKey(
     }
 }
 
+@Composable
 private fun keyColors(key: String): Pair<Color, Color> = when (key) {
     "=" -> MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
     in OPERATOR_KEYS, "AC", "⌫", "%" ->
