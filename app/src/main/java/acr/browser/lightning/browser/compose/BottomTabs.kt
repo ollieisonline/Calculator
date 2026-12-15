@@ -149,27 +149,29 @@ fun TabsBottomSheet(
             presenter.onEvent(BrowserUiEvent.TabScroll)
         }
     }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var showBottomSheet by remember { mutableStateOf(browserViewState.openTabs) }
-    if (showBottomSheet != browserViewState.openTabs) {
-        if (showBottomSheet) {
-            LaunchedEffect(null) {
+    var showBottomSheet by remember { mutableStateOf(false) }
+
+    LaunchedEffect(browserViewState.openTabs) {
+        if (browserViewState.openTabs) {
+            showBottomSheet = true
+        }
+    }
+
+    if (showBottomSheet) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        LaunchedEffect(browserViewState.openTabs) {
+            if (browserViewState.openTabs) {
+                sheetState.show()
+            } else {
                 sheetState.hide()
                 showBottomSheet = false
             }
-        } else {
-            showBottomSheet = true
-            LaunchedEffect(null) {
-                sheetState.show()
-            }
         }
-    }
-    if (!showBottomSheet) return
-    ModalBottomSheet(
-        dragHandle = {},
-        sheetState = sheetState,
-        onDismissRequest = { presenter.onEvent(BrowserUiEvent.TabDrawerMoved(isOpen = false)) }
-    ) {
+        ModalBottomSheet(
+            dragHandle = {},
+            sheetState = sheetState,
+            onDismissRequest = { presenter.onEvent(BrowserUiEvent.TabDrawerMoved(isOpen = false)) }
+        ) {
         Row(
             modifier = Modifier
                 .height(64.dp)
