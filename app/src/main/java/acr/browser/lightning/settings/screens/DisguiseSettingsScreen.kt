@@ -12,6 +12,7 @@ import acr.browser.lightning.settings.framework.ClickableState
 import acr.browser.lightning.settings.framework.SettingsBottomSheetInputState
 import acr.browser.lightning.settings.framework.SettingsFrameworkState
 import acr.browser.lightning.settings.framework.SettingsSnackBarState
+import androidx.compose.ui.text.input.KeyboardType
 import javax.inject.Inject
 
 class DisguiseSettingsScreen @Inject constructor(
@@ -29,7 +30,8 @@ class DisguiseSettingsScreen @Inject constructor(
                         SettingsBottomSheetInputState(
                             title = resourceProvider.stringResource(R.string.disguise_change_pin),
                             subtitle = resourceProvider.stringResource(R.string.disguise_enter_current_pin),
-                            hint = resourceProvider.stringResource(R.string.disguise_pin_hint)
+                            hint = resourceProvider.stringResource(R.string.disguise_pin_hint),
+                            keyboardType = KeyboardType.NumberPassword
                         )
                     },
                     onValueUpdated = { currentPin ->
@@ -45,7 +47,8 @@ class DisguiseSettingsScreen @Inject constructor(
                                     SettingsBottomSheetInputState(
                                         title = resourceProvider.stringResource(R.string.disguise_change_pin),
                                         subtitle = resourceProvider.stringResource(R.string.disguise_enter_new_pin),
-                                        hint = resourceProvider.stringResource(R.string.disguise_pin_hint)
+                                        hint = resourceProvider.stringResource(R.string.disguise_pin_hint),
+                                        keyboardType = KeyboardType.NumberPassword
                                     )
                                 },
                                 onValueUpdated = { newPin ->

@@ -39,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -140,20 +141,22 @@ fun SettingsFrameworkScreen(
                     )
                 }
                 if (content.bottomSheetInput != null) {
-                    SettingsBottomSheetInput(
-                        innerPadding = innerPadding,
-                        state = content.bottomSheetInput,
-                        onDismiss = {
-                            presenter.onEvent(
-                                SettingsFrameworkUiEvent.BottomSheetInputResult(null)
-                            )
-                        },
-                        onSelected = {
-                            presenter.onEvent(
-                                SettingsFrameworkUiEvent.BottomSheetInputResult(it.toString())
-                            )
-                        }
-                    )
+                    key(content.bottomSheetInput) {
+                        SettingsBottomSheetInput(
+                            innerPadding = innerPadding,
+                            state = content.bottomSheetInput,
+                            onDismiss = {
+                                presenter.onEvent(
+                                    SettingsFrameworkUiEvent.BottomSheetInputResult(null)
+                                )
+                            },
+                            onSelected = {
+                                presenter.onEvent(
+                                    SettingsFrameworkUiEvent.BottomSheetInputResult(it.toString())
+                                )
+                            }
+                        )
+                    }
                 }
                 if (content.dialogConfirmation != null) {
                     BasicAlertDialog(onDismissRequest = {
