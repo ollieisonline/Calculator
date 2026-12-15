@@ -358,4 +358,15 @@
 
     <!-- Search -->
     <string name="search_insert_suggestion">Insert suggestion</string>
+
+    <!-- Disguise -->
+    <string name="calculator_app_name">Calculator</string>
+    <string name="settings_disguise">Disguise Settings</string>
+    <string name="disguise_change_pin">Change PIN code</string>
+    <string name="disguise_change_pin_summary">Enter your current PIN code, then choose a new one</string>
+    <string name="disguise_enter_current_pin">Enter your current PIN code</string>
+    <string name="disguise_enter_new_pin">Enter your new PIN code</string>
+    <string name="disguise_pin_hint">PIN code</string>
+    <string name="disguise_pin_wrong">Incorrect PIN code</string>
+    <string name="disguise_pin_too_short">The PIN code must be at least 4 characters</string>
 </resources>

@@ -10,6 +10,7 @@ enum class SettingsNavigation(val parent: SettingsNavigation?) {
     BOOKMARK(ROOT),
     DISPLAY(ROOT),
     PRIVACY(ROOT),
+    DISGUISE(ROOT),
     ADVANCED(ROOT),
     ABOUT(ROOT),
     LICENSES(ABOUT),

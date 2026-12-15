@@ -8,6 +8,7 @@ import acr.browser.lightning.settings.screens.AdvancedSettingsScreen
 import acr.browser.lightning.settings.screens.BookmarkSettingsScreen
 import acr.browser.lightning.settings.screens.DebugSettingsScreen
 import acr.browser.lightning.settings.screens.DisplaySettingsScreen
+import acr.browser.lightning.settings.screens.DisguiseSettingsScreen
 import acr.browser.lightning.settings.screens.GeneralSettingsScreen
 import acr.browser.lightning.settings.screens.PrivacySettingsScreen
 import acr.browser.lightning.settings.screens.RootSettingsScreen
@@ -21,6 +22,7 @@ class SettingsScreenStateProvider @Inject constructor(
     private val bookmarkSettingsScreen: BookmarkSettingsScreen,
     private val debugSettingsScreen: DebugSettingsScreen,
     private val displaySettingsScreen: DisplaySettingsScreen,
+    private val disguiseSettingsScreen: DisguiseSettingsScreen,
     private val generalSettingsScreen: GeneralSettingsScreen,
     private val privacySettingsScreen: PrivacySettingsScreen,
 ) {
@@ -34,6 +36,7 @@ class SettingsScreenStateProvider @Inject constructor(
         SettingsNavigation.BOOKMARK -> bookmarkSettingsScreen.createSettingsFrameworkState()
         SettingsNavigation.DISPLAY -> displaySettingsScreen.createSettingsFrameworkState()
         SettingsNavigation.PRIVACY -> privacySettingsScreen.createSettingsFrameworkState()
+        SettingsNavigation.DISGUISE -> disguiseSettingsScreen.createSettingsFrameworkState()
         SettingsNavigation.ADVANCED -> advancedSettingsScreen.createSettingsFrameworkState()
         SettingsNavigation.ABOUT -> aboutSettingsScreen.createSettingsFrameworkState()
         SettingsNavigation.LICENSES -> error("Unsupported")

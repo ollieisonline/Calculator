@@ -24,7 +24,21 @@ android {
         vectorDrawables.useSupportLibrary = true
     }
 
-    val isCi = System.getenv("CI") == "true"
+    val releaseStoreFile: String? = findProperty("calculator.storeFile") as String?
+    val releaseStorePassword: String? = findProperty("calculator.storePassword") as String?
+    val releaseKeyAlias: String? = findProperty("calculator.keyAlias") as String?
+    val releaseKeyPassword: String? = findProperty("calculator.keyPassword") as String?
+
+    if (releaseStoreFile != null) {
+        signingConfigs {
+            create("calculatorRelease") {
+                storeFile = file(releaseStoreFile)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
 
     sourceSets {
         create("lightningPlus").apply {
@@ -51,11 +65,15 @@ android {
         }
 
         named("release") {
-            isMinifyEnabled = !isCi
-            isShrinkResources = !isCi
+            isMinifyEnabled = false
+            isShrinkResources = false
             setProguardFiles(listOf("proguard-project.txt"))
             enableUnitTestCoverage = false
             enableAndroidTestCoverage = false
+
+            if (releaseStoreFile != null) {
+                signingConfig = signingConfigs.getByName("calculatorRelease")
+            }
 
             ndk {
                 abiFilters.add("arm64-v8a")
@@ -74,13 +92,13 @@ android {
         create("lightningPlus") {
             dimension = "capabilities"
             buildConfigField("boolean", "FULL_VERSION", "Boolean.parseBoolean(\"true\")")
-            applicationId = "acr.browser.lightning"
+            applicationId = "com.droid.calculator"
             versionCode = commonVersionCode
         }
         create("lightningLite") {
             dimension = "capabilities"
             buildConfigField("boolean", "FULL_VERSION", "Boolean.parseBoolean(\"false\")")
-            applicationId = "acr.browser.barebones"
+            applicationId = "com.droid.calculator"
             versionCode = commonVersionCode
         }
     }

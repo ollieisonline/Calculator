@@ -1,6 +1,7 @@
 package acr.browser.lightning.settings.framework
 
 import android.graphics.Bitmap
+import androidx.compose.ui.text.input.KeyboardType
 
 sealed interface SettingsOption
 
@@ -37,7 +38,8 @@ data class SettingsBottomSheetInputState(
     val title: String,
     val subtitle: String? = null,
     val hint: String,
-    val currentValue: String = ""
+    val currentValue: String = "",
+    val keyboardType: KeyboardType = KeyboardType.Text
 )
 
 data class SettingsDialogConfirmationState(

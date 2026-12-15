@@ -51,6 +51,7 @@
             android:clearTaskOnLaunch="false"
             android:colorMode="wideColorGamut"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard"
+            android:excludeFromRecents="true"
             android:exported="true"
             android:launchMode="singleInstance"
             android:theme="@style/Theme.LightTheme"
@@ -135,6 +136,7 @@
             android:clearTaskOnLaunch="false"
             android:colorMode="wideColorGamut"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard"
+            android:excludeFromRecents="true"
             android:exported="true"
             android:launchMode="singleInstance"
             android:parentActivityName="acr.browser.lightning.DefaultBrowserActivity"
@@ -163,6 +165,16 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name="acr.browser.lightning.calculator.CalculatorActivity"
+            android:colorMode="wideColorGamut"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard"
+            android:exported="true"
+            android:label="@string/calculator_app_name"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.anthonycr.browser.AffinityDefault"
+            android:theme="@style/Theme.LightTheme" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
