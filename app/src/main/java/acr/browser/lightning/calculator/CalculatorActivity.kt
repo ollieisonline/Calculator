@@ -169,7 +169,9 @@ private fun CalculatorScreen(
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        if (maxWidth >= WIDE_LAYOUT_MIN_WIDTH) {
+        val isWide = maxWidth >= WIDE_LAYOUT_MIN_WIDTH
+        val keypadWidth = minOf(maxWidth * 0.5f, 460.dp)
+        if (isWide) {
             Row(
                 modifier = Modifier
                     .fillMaxSize()
@@ -188,7 +190,7 @@ private fun CalculatorScreen(
                     onKeyPressed = onKeyPressed,
                     modifier = Modifier
                         .fillMaxHeight()
-                        .width(minOf(maxWidth * 0.5f, 460.dp)),
+                        .width(keypadWidth),
                     fillHeight = true
                 )
             }
