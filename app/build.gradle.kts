@@ -24,8 +24,6 @@ android {
         vectorDrawables.useSupportLibrary = true
     }
 
-    val isCi = System.getenv("CI") == "true"
-
     val releaseStoreFile: String? = findProperty("calculator.storeFile") as String?
     val releaseStorePassword: String? = findProperty("calculator.storePassword") as String?
     val releaseKeyAlias: String? = findProperty("calculator.keyAlias") as String?
@@ -67,8 +65,8 @@ android {
         }
 
         named("release") {
-            isMinifyEnabled = !isCi
-            isShrinkResources = !isCi
+            isMinifyEnabled = false
+            isShrinkResources = false
             setProguardFiles(listOf("proguard-project.txt"))
             enableUnitTestCoverage = false
             enableAndroidTestCoverage = false
