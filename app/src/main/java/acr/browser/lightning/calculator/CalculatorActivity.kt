@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -230,14 +229,16 @@ private fun CalculatorScreen(
                         .fillMaxHeight()
                         .width(keypadWidth),
                     fillHeight = true,
-                    maxKeySize = KEY_MAX_SIZE
+                    keySize = KEY_MAX_SIZE
                 )
             }
         } else {
-            val keyMaxSize = minOf(
+            val contentWidth = minOf(maxWidth, 404.dp) - 32.dp
+            val keySize = minOf(
                 KEY_MAX_SIZE,
-                (maxHeight - DISPLAY_MIN_HEIGHT - 16.dp - 48.dp - 32.dp) / 5f
-            ).coerceAtLeast(48.dp)
+                (contentWidth - 36.dp) / 4f,
+                (maxHeight - DISPLAY_MIN_HEIGHT - 16.dp - 32.dp - 88.dp) / 5f
+            ).coerceAtLeast(44.dp)
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.BottomCenter
@@ -262,7 +263,7 @@ private fun CalculatorScreen(
                         onKeyPressed = onKeyPressed,
                         modifier = Modifier.fillMaxWidth(),
                         fillHeight = false,
-                        maxKeySize = keyMaxSize
+                        keySize = keySize
                     )
                 }
             }
@@ -288,7 +289,7 @@ private fun Keypad(
     onKeyPressed: (String) -> Unit,
     modifier: Modifier = Modifier,
     fillHeight: Boolean,
-    maxKeySize: Dp
+    keySize: Dp
 ) {
     Column(
         modifier = modifier,
@@ -315,7 +316,7 @@ private fun Keypad(
                                 .fillMaxHeight()
                             else -> Modifier
                                 .weight(1f)
-                                .aspectRatio(1f)
+                                .height(keySize)
                         },
                         contentAlignment = Alignment.Center
                     ) {
@@ -326,7 +327,7 @@ private fun Keypad(
                                 contentColor = content,
                                 onClick = { onKeyPressed(key) },
                                 modifier = Modifier.size(
-                                    minOf(maxWidth, maxHeight, KEY_MAX_SIZE, maxKeySize)
+                                    minOf(maxWidth, maxHeight, keySize)
                                 )
                             )
                         }
