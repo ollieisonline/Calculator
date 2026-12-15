@@ -16,14 +16,19 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -39,6 +44,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -102,6 +108,8 @@ class CalculatorActivity : ComponentActivity() {
 
 private val OPERATOR_KEYS = listOf("+", "-", "×", "÷")
 
+private val WIDE_LAYOUT_MIN_WIDTH = 600.dp
+
 private val KEY_ROWS = listOf(
     listOf("AC", "⌫", "%", "÷"),
     listOf("7", "8", "9", "×"),
@@ -151,68 +159,173 @@ private fun CalculatorScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.Bottom
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            contentAlignment = Alignment.BottomCenter
-        ) {
-            Text(
-                text = input.ifEmpty { "0" },
-                fontSize = 44.sp,
-                fontWeight = FontWeight.Normal,
-                textAlign = TextAlign.End,
-                maxLines = 2,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.fillMaxWidth()
-            )
+    val onKeyPressed: (String) -> Unit = { key ->
+        when (key) {
+            "AC" -> input = ""
+            "⌫" -> input = input.dropLast(1)
+            "=" -> onEquals()
+            else -> append(key)
         }
-        Spacer(modifier = Modifier.height(16.dp))
-        KEY_ROWS.forEach { row ->
+    }
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        if (maxWidth >= WIDE_LAYOUT_MIN_WIDTH) {
             Row(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp),
+                    .fillMaxSize()
+                    .padding(24.dp),
+                horizontalArrangement = Arrangement.spacedBy(24.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    contentAlignment = Alignment.BottomStart
+                ) {
+                    CalculatorDisplay(input)
+                }
+                Keypad(
+                    onKeyPressed = onKeyPressed,
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .width(minOf(maxWidth * 0.5f, 460.dp)),
+                    fillHeight = true
+                )
+            }
+        } else {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.BottomCenter
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .widthIn(max = 480.dp)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.Bottom
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.BottomCenter
+                    ) {
+                        CalculatorDisplay(input)
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Keypad(
+                        onKeyPressed = onKeyPressed,
+                        modifier = Modifier.fillMaxWidth(),
+                        fillHeight = false
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CalculatorDisplay(input: String) {
+    Text(
+        text = input.ifEmpty { "0" },
+        fontSize = 44.sp,
+        fontWeight = FontWeight.Normal,
+        textAlign = TextAlign.End,
+        maxLines = 2,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.fillMaxWidth()
+    )
+}
+
+@Composable
+private fun Keypad(
+    onKeyPressed: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    fillHeight: Boolean
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        KEY_ROWS.forEach { row ->
+            Row(
+                modifier = when {
+                    fillHeight -> Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                    else -> Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp)
+                },
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 row.forEach { key ->
-                    val (container, content) = when (key) {
-                        "=" -> MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
-                        in OPERATOR_KEYS, "AC", "⌫", "%" ->
-                            MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
-
-                        else -> MaterialTheme.colorScheme.surfaceContainerHigh to MaterialTheme.colorScheme.onSurface
-                    }
+                    val (container, content) = keyColors(key)
                     Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .aspectRatio(1f)
-                            .background(color = container, shape = CircleShape)
-                            .clickable {
-                                when (key) {
-                                    "AC" -> input = ""
-                                    "⌫" -> input = input.dropLast(1)
-                                    "=" -> onEquals()
-                                    else -> append(key)
-                                }
-                            },
+                        modifier = when {
+                            fillHeight -> Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                            else -> Modifier
+                                .weight(1f)
+                                .aspectRatio(1f)
+                        },
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = key,
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = content
-                        )
+                        if (fillHeight) {
+                            BoxWithConstraints {
+                                CalculatorKey(
+                                    key = key,
+                                    containerColor = container,
+                                    contentColor = content,
+                                    onClick = { onKeyPressed(key) },
+                                    modifier = Modifier.size(minOf(maxWidth, maxHeight))
+                                )
+                            }
+                        } else {
+                            CalculatorKey(
+                                key = key,
+                                containerColor = container,
+                                contentColor = content,
+                                onClick = { onKeyPressed(key) },
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun CalculatorKey(
+    key: String,
+    containerColor: Color,
+    contentColor: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .clip(CircleShape)
+            .background(color = containerColor)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = key,
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Medium,
+            color = contentColor
+        )
+    }
+}
+
+private fun keyColors(key: String): Pair<Color, Color> = when (key) {
+    "=" -> MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
+    in OPERATOR_KEYS, "AC", "⌫", "%" ->
+        MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+
+    else -> MaterialTheme.colorScheme.surfaceContainerHigh to MaterialTheme.colorScheme.onSurface
 }
